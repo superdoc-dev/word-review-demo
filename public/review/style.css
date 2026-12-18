@@ -1,13 +1,13 @@
 @font-face{font-family:Inter;src:url('/fonts/inter-latin.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{--ink:#161512;--paper:#f6f2e8;--cobalt:#0045e6;--inset:clamp(20px,5vw,68px);color:var(--ink);background:var(--paper);font:16px/1.55 Inter,Arial,sans-serif}
 *{box-sizing:border-box}
-body{margin:0}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto}
 header,footer{padding:12px var(--inset);display:flex;align-items:center;gap:12px}
 header{background:var(--ink);color:var(--paper);min-height:60px}
 .slashes{width:27px;height:22px;flex:none;background:#ff4029;clip-path:polygon(28% 0,56% 0,27% 100%,0 100%,28% 0,70% 0,100% 0,71% 100%,42% 100%,70% 0)}
 .wordmark{font-size:23px;font-weight:850;letter-spacing:-.06em;line-height:1}
 .label{margin-left:auto;font:600 11px/1.25 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.07em}
-main{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);padding:clamp(32px,7vh,80px) var(--inset)}
+main{width:100%;max-width:1300px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,6vw,90px);padding:clamp(32px,7vh,80px) var(--inset)}
 section{align-self:center}
 h1{max-width:9ch;margin:0;font:700 clamp(3.5rem,8.5vw,7rem)/.91 Georgia,serif;letter-spacing:-.07em}
 .intro{max-width:34rem;margin:24px 0;color:#302f29;font-size:clamp(16px,1.6vw,20px)}

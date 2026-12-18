@@ -79,6 +79,25 @@ test('the Redline Desk mark returns to the introduction from either editor', asy
   await expect(page.getByRole('heading', { name: 'Take a pass at the deal.' })).toBeVisible();
 });
 
+test('the landing footer reaches the viewport edge when the page is short', async ({ page }) => {
+  await page.setViewportSize({ width: 951, height: 956 });
+  await page.goto('/review/');
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toBeInViewport();
+  const desktop = await footer.boundingBox();
+  expect(desktop!.y + desktop!.height).toBeCloseTo(956);
+
+  await page.setViewportSize({ width: 390, height: 660 });
+  await expect(page.getByRole('heading', { name: 'Take a pass at the deal.' })).toBeInViewport();
+  await footer.scrollIntoViewIfNeeded();
+  await expect(footer).toBeInViewport();
+  expect(await page.evaluate(() => (
+    document.scrollingElement!.scrollTop > 0
+    && document.querySelector('footer')!.getBoundingClientRect().bottom <= window.innerHeight + 1
+  ))).toBe(true);
+});
+
 test('footer links keep the workspace in its original tab', async ({ page, context }) => {
   for (const path of ['/', '/open/', '/review/']) {
     await page.goto(path);
