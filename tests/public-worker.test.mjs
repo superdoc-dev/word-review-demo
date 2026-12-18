@@ -27,11 +27,16 @@ test('builds anonymous, navigable public routes without invitation assets', asyn
   const html = await publicHome.text();
   assert.equal(publicHome.status, 200);
   assert.match(html, /href="\/sample\/"/);
-  assert.match(html, /property="og:image" content="https:\/\/viclaw\.superdoc\.dev\/art\/share\.png"/);
+  assert.match(html, /property="og:image" content="https:\/\/viclaw\.superdoc\.dev\/art\/redline-desk-share\.png"/);
+  assert.match(html, /name="twitter:image" content="https:\/\/viclaw\.superdoc\.dev\/art\/redline-desk-share\.png"/);
+  assert.match(html, /rel="icon" href="\/favicon\.svg"/);
   assert.match(html, /github\.com\/superdoc-dev\/word-review-demo/);
   assert.doesNotMatch(html, /noindex|Private preview/);
   const sample = await fetchPath('/sample/');
-  assert.match(await sample.text(), /body data-workspace="sample"/);
+  const sampleHtml = await sample.text();
+  assert.match(sampleHtml, /body data-workspace="sample"/);
+  assert.match(sampleHtml, /property="og:image" content="https:\/\/viclaw\.superdoc\.dev\/art\/redline-desk-share\.png"/);
+  assert.match(sampleHtml, /rel="icon" href="\/favicon\.ico"/);
   assert.match(sample.headers.get('Content-Security-Policy'), /frame-src https:\/\/www\.superdoc\.dev/);
   const local = await fetchPath('/open/');
   assert.match(await local.text(), /body data-workspace="local"/);
@@ -42,6 +47,9 @@ test('builds anonymous, navigable public routes without invitation assets', asyn
   }
   assert.equal((await fetchPath('/sample/', { method: 'POST', body: 'file' })).status, 405);
   assert.equal((await fetchPath('/review/')).headers.get('Location'), '/');
+  for (const asset of ['/favicon.ico', '/favicon.svg', '/art/redline-desk-share.png', '/art/share.png']) {
+    assert.equal((await fetchPath(asset, { method: 'HEAD' })).status, 200);
+  }
 });
 
 test('revalidates HTML and only gives immutable caching to hashed assets', async () => {

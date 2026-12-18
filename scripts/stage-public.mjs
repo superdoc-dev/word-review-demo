@@ -6,7 +6,8 @@ const origin = 'https://viclaw.superdoc.dev';
 const source = 'https://github.com/superdoc-dev/word-review-demo';
 const build = new URL('../dist/', import.meta.url);
 const output = new URL('../dist-public/', import.meta.url);
-const share = '/art/share.png';
+const share = '/art/redline-desk-share.png';
+const shareAlt = 'Redline Desk finds Seller in a fictional Word agreement and shows Transferor as a tracked replacement, beside the Laser Cat illustration.';
 const analyticsReady = process.env.REDLINE_ENABLE_DEMO_ANALYTICS === '1';
 const description = 'Review Word agreements in your browser. Try tracked changes, comments and Laser Cat Mode on a fictional deal.';
 const previous = process.env.REDLINE_PREVIOUS_PUBLIC_DIST && resolve(process.env.REDLINE_PREVIOUS_PUBLIC_DIST);
@@ -29,16 +30,20 @@ function page(html, path, index = true) {
   const metadata = [
     `<link rel="canonical" href="${origin}${path}">`,
     ...(path === '/sample/' && analyticsReady ? ['<meta name="redline-demo-analytics" content="enabled">'] : []),
-    ...(path !== '/' ? [] : [
+    ...(path === '/open/' ? [] : [
       '<meta property="og:type" content="website">',
       '<meta property="og:title" content="Redline Desk · Review Word agreements">',
       `<meta property="og:description" content="${description}">`,
-      `<meta property="og:url" content="${origin}/">`,
+      `<meta property="og:url" content="${origin}${path}">`,
       `<meta property="og:image" content="${origin}${share}">`,
       '<meta property="og:image:width" content="2400">',
       '<meta property="og:image:height" content="1260">',
-      '<meta property="og:image:alt" content="Laser Cat Mode aims at a tracked change in a fictional Word agreement.">',
+      `<meta property="og:image:alt" content="${shareAlt}">`,
       '<meta name="twitter:card" content="summary_large_image">',
+      `<meta name="twitter:image" content="${origin}${share}">`,
+      `<meta name="twitter:image:alt" content="${shareAlt}">`,
+    ]),
+    ...(path !== '/' ? [] : [
       `<script type="application/ld+json">${JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
@@ -56,8 +61,8 @@ function page(html, path, index = true) {
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const path of [
-  'assets/', 'fonts/', 'fixtures/', 'licenses/', 'startup.js', 'review/style.css',
-  'art/cat-press.jpg', 'art/cat-press-small.jpg', share.slice(1),
+  'assets/', 'fonts/', 'fixtures/', 'licenses/', 'startup.js', 'review/style.css', 'favicon.ico', 'favicon.svg',
+  'art/cat-press.jpg', 'art/cat-press-small.jpg', 'art/share.png', share.slice(1),
 ]) {
   await cp(new URL(path, build), new URL(path, output), { recursive: true });
 }

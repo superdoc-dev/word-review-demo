@@ -11,6 +11,8 @@ Writable documents start in Editing, where typing changes the document directly.
 - [SuperDoc editor quickstart](https://docs.superdoc.dev/editor/quickstart/)
 - [SuperDoc Word review and compatibility](https://docs.superdoc.dev/editor/docx-support/)
 
+Use **Find** to highlight matches. **Replace** expands the tray and acts on the current match. **Replace all** confirms the number of matches before editing. In Suggesting, the replacements become Word tracked changes that you can accept or reject. [SuperDoc Find and Replace](https://docs.superdoc.dev/editor/custom-ui/search/)
+
 ## Try Cat Mode
 
 Open the sample and select the cat icon in the toolbar. Use Up and Down to cycle through the three passages, then press Space or click Fire. On a phone, use the two arrows and Fire in the dock. The first shot proposes a replacement. Each follow-up marks a word or short phrase in the same sentence for deletion. On desktop, **Review shot** opens the latest pending redline for the aimed passage, and **Back to Cat Mode** returns to that passage. On a phone, tap **Review**. Download the DOCX to keep the pending edits. Escape or Close exits Cat Mode. Sound starts on and plays after a Word redline is confirmed. The Sound button remembers your choice in this browser.

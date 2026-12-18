@@ -6,6 +6,7 @@ import { inspectLocalDocument } from './local-file';
 import { bindReview } from './review';
 import { bindCatMode } from './cat-mode';
 import { bindDemoAnalytics } from './demo-analytics';
+import { bindFind } from './find';
 
 declare const __EDITOR_VERSION__: string;
 declare const __ENGINE_VERSION__: string;
@@ -25,8 +26,6 @@ const startup = element('startup');
 const startupStatus = element('startup-status');
 const startupRetry = element('startup-retry');
 const title = element('document-title');
-const findBar = element<HTMLFormElement>('find-bar');
-const findQuery = element<HTMLInputElement>('find-query');
 let editor: Editor | null = null;
 let bindings: ReturnType<typeof bindReview> | null = null;
 let catMode: ReturnType<typeof bindCatMode> | null = null;
@@ -72,10 +71,11 @@ function setDirty(value: boolean) {
 }
 
 function syncControls() {
-  const busy = working || Boolean(catMode?.firing);
+  const busy = working || find.applying || Boolean(catMode?.firing);
   for (const id of ['download', 'find', 'reviewer', 'fit', 'actual-size']) button(id).disabled = !ready || busy;
   button('choose-file').disabled = button('open-again').disabled = button('reset').disabled = busy;
   mode.disabled = !ready || busy || protectedDocument;
+  find.refresh();
   catMode?.refresh();
   bindings?.refresh();
 }
@@ -90,16 +90,17 @@ function onReady(active: Editor) {
   bindings = bindReview(active, {
     initialSample: !local,
     isReadOnly: () => protectedDocument || documentMode === 'viewing',
-    isBusy: () => working || Boolean(catMode?.firing),
+    isBusy: () => working || find.applying || Boolean(catMode?.firing),
     onDecision: () => recordDemo('review_action'),
     onReturnToCat: () => catMode?.open() ?? false,
   });
   catMode = local ? null : bindCatMode(active, {
-    available: () => ready && !working && !protectedDocument && documentMode !== 'viewing',
+    available: () => ready && !working && !find.applying && !protectedDocument && documentMode !== 'viewing',
     isPhone: () => phoneLayout.matches,
     onBusyChange: syncControls,
     onReview: (ids, open) => bindings?.focusAuthoredChange(ids, open),
     onStart: () => {
+      find.close();
       bindings?.leaveCatReview();
       recordDemo('task_started');
     },
@@ -110,6 +111,7 @@ function onReady(active: Editor) {
     if (!working) setDirty(state.dirty);
   });
   editor = active;
+  find.setEditor(active);
   ready = true;
   document.body.classList.add('has-document');
   visible(startup, false);
@@ -151,6 +153,7 @@ async function mount(source: File, SuperDoc: typeof Editor) {
           bindings = null;
           releaseDocument = null;
           editor = null;
+          find.setEditor(null);
           ready = false;
           document.body.classList.remove('has-document');
           visible(element('open-box'), local);
@@ -242,7 +245,7 @@ async function useLocalFile(file: File) {
 }
 
 async function loadSample() {
-  if (working || catMode?.firing) return;
+  if (working || find.applying || catMode?.firing) return;
   if (dirty && !confirm('Reset this sample and discard unsaved changes?')) return;
   working = true;
   docStatus.textContent = 'Opening sample…';
@@ -293,7 +296,7 @@ async function fetchSample() {
 
 async function saveReview() {
   const active = editor;
-  if (!active || !ready || working || catMode?.firing) return;
+  if (!active || !ready || working || find.applying || catMode?.firing) return;
   const version = active.ui.document.getVersion();
   const outputName = `${localName || 'Northstar acquisition'} reviewed`;
   const prepared = preparedExport?.editor === active && preparedExport.version === version ? preparedExport : null;
@@ -368,7 +371,7 @@ function setPreparedExport(value: typeof preparedExport) {
 
 mode.addEventListener('change', () => {
   const nextMode = mode.value;
-  if (!editor || !ready || working || protectedDocument || catMode?.firing
+  if (!editor || !ready || working || find.applying || protectedDocument || catMode?.firing
     || (nextMode !== 'editing' && nextMode !== 'suggesting' && nextMode !== 'viewing')) {
     mode.value = documentMode;
     return;
@@ -394,7 +397,7 @@ phoneLayout.addEventListener('change', () => editor?.setZoomMode('fit-width'));
 chooser.addEventListener('change', () => {
   const file = chooser.files?.[0];
   chooser.value = '';
-  if (local && file && !working) void useLocalFile(file);
+  if (local && file && !working && !find.applying) void useLocalFile(file);
 });
 
 const reviewerDialog = element<HTMLDialogElement>('reviewer-dialog');
@@ -414,35 +417,11 @@ reviewerDialog.addEventListener('close', () => {
   }).catch(() => showMessage('The reviewer name could not be updated.'));
 });
 
-function openFind() {
-  if (!editor || !ready || working || catMode?.firing) return;
-  catMode?.close();
-  editor.ui.search.open();
-  visible(findBar, true);
-  findQuery.focus();
-  findQuery.select();
-}
-button('find').addEventListener('click', openFind);
-findBar.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const search = editor?.ui.search;
-  const query = findQuery.value.trim();
-  if (!search || !query) return;
-  search.find(query);
-  const state = await search.whenSettled();
-  if (state.query === query) element('find-status').textContent = String(state.total) + (state.total === 1 ? ' match' : ' matches');
-});
-button('find-next').addEventListener('click', () => editor?.ui.search.next());
-button('find-close').addEventListener('click', () => {
-  editor?.ui.search.close();
-  visible(findBar, false);
-  button('find').focus();
-});
-document.addEventListener('keydown', (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'f' && ready && !reviewerDialog.open) {
-    event.preventDefault();
-    openFind();
-  }
+const find = bindFind({
+  isReadOnly: () => protectedDocument || documentMode === 'viewing',
+  isBusy: () => !ready || working || Boolean(catMode?.firing),
+  onOpen: () => catMode?.close(),
+  onBusyChange: syncControls,
 });
 
 // The built-in overflow renders in a portal, and its font inputs have no value before a selection.
