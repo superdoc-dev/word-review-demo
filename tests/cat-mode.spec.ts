@@ -7,7 +7,7 @@ const baseURL = process.env.REDLINE_BASE_URL || 'http://127.0.0.1:4173/';
 async function start(page: Page) {
   await page.goto('/');
   await expect(page.locator('#changes-count')).toHaveText('3');
-  await page.getByRole('button', { name: 'Cat Mode', exact: true }).click();
+  await page.getByRole('button', { name: 'Laser Cat Mode', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Fire', exact: true })).toBeEnabled();
 }
 
@@ -20,9 +20,7 @@ test('repeated Cat Mode shots preserve independent Word decisions and export', a
   await start(page);
   await expect(page.locator('#document-mode')).toHaveValue('editing');
   await expect(page.locator('#changes-count')).toHaveText('3');
-  await expect(page.locator('#change-figure')).toBeVisible();
-  await expect(page.locator('#figure-before')).toHaveText('30');
-  await expect(page.locator('#figure-after')).toHaveText('10');
+  await expect(page.locator('#review-panel')).toBeHidden();
   await expect(page.locator('#cat-before')).toHaveText('updated schedule');
   await expect(page.locator('#cat-after')).toHaveText('signed schedule');
   await page.keyboard.press('Space');
@@ -100,8 +98,76 @@ test('repeated Cat Mode shots preserve independent Word decisions and export', a
   await page.goto('/open/');
   await page.locator('input[type=file]').setInputFiles(path);
   await expect(page.locator('#changes-count')).toHaveText('5');
-  await expect(page.getByRole('button', { name: 'Cat Mode', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Laser Cat Mode', exact: true })).toBeHidden();
   await expect(page.locator('#editor [data-track-change-ids]').filter({ hasText: 'records listed in' }).first()).toBeAttached();
+});
+
+test('the desktop rail leads with play and returns to the same target after reviewing a shot', async ({ page }) => {
+  await page.setViewportSize({ width: 952, height: 948 });
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Laser Cat Mode' });
+  const dock = page.getByRole('region', { name: 'Cat Mode controls' });
+  const panel = page.locator('#review-panel');
+  const rail = page.locator('.review-rail');
+  const fire = page.getByRole('button', { name: 'Fire', exact: true });
+  const reviewShot = page.getByRole('button', { name: 'Review shot' });
+  const back = page.getByRole('button', { name: 'Back to Cat Mode' });
+  await expect(toggle).toHaveText('Laser Cat Mode');
+  await expect(page.locator('#changes-count')).toHaveText('3');
+  const before = await rail.boundingBox();
+  await toggle.click();
+  await expect(dock).toBeFocused();
+  await expect(panel).toBeHidden();
+  await expect(fire).toHaveAttribute('aria-busy', 'false');
+  expect((await rail.boundingBox())?.width).toBe(before?.width);
+  expect((await fire.boundingBox())?.y).toBeLessThan(310);
+  await expect(page.locator('#cat-keys')).toBeInViewport();
+  await expect(page.locator('#cat-keys')).toContainText('Each shot adds a tracked change.');
+  await expect(reviewShot).toBeHidden();
+  await expect(page.locator('#cat-before')).toHaveText('updated schedule');
+  await expect(page.locator('#cat-target')).toBeVisible();
+
+  await page.keyboard.press('Space');
+  await expect(page.locator('#cat-progress')).toHaveText('1 edit');
+  await expect(page.locator('#cat-message')).toHaveText('Tracked change added.');
+  await expect(page.locator('#cat-before')).toHaveText('The notice');
+  await expect(panel).toBeHidden();
+  await expect(reviewShot).toBeEnabled();
+  await reviewShot.click();
+  await expect(dock).toBeHidden();
+  await expect(page.locator('#review-title')).toBeFocused();
+  await review(page, 'updated schedule', 'signed schedule');
+  await expect(page.locator('#change-author')).toHaveText('Redline Cat');
+  const theme = await panel.evaluate(node => getComputedStyle(node).backgroundColor);
+  await page.getByRole('button', { name: 'Accept', exact: true }).click();
+  await expect(page.locator('#review-status')).toHaveText('Change accepted.');
+  await expect(panel).toHaveCSS('background-color', theme);
+  await back.click();
+  await expect(dock).toBeFocused();
+  await expect(page.locator('#cat-position')).toHaveText('1 of 3');
+  await expect(page.locator('#cat-before')).toHaveText('The notice');
+  await expect(reviewShot).toBeHidden();
+  await expect(fire).toHaveAttribute('aria-busy', 'false');
+
+  await page.setViewportSize({ width: 780, height: 460 });
+  await expect(fire).toBeInViewport();
+  await expect(page.locator('#cat-keys')).toBeInViewport();
+  await fire.click();
+  await expect(page.locator('#cat-progress')).toHaveText('2 edits');
+  await expect(reviewShot).toBeInViewport();
+  await reviewShot.click();
+  await review(page, 'The notice', '');
+  const reject = page.getByRole('button', { name: 'Reject', exact: true });
+  await expect(reject).toBeInViewport();
+  await reject.click();
+  await expect(page.locator('#review-status')).toHaveText('Change rejected.');
+  await expect(panel).toHaveCSS('background-color', theme);
+  await back.click();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#cat-position')).toHaveText('2 of 3');
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(panel).toBeVisible();
 });
 
 test('phone dock stays reachable, yields to the review sheet, and does not start typing', async ({ browser }) => {
@@ -112,7 +178,7 @@ test('phone dock stays reachable, yields to the review sheet, and does not start
   const page = await context.newPage();
   await page.goto('/');
   await expect(page.locator('#changes-count')).toHaveText('3');
-  await page.getByRole('button', { name: 'Cat Mode', exact: true }).tap();
+  await page.getByRole('button', { name: 'Laser Cat Mode', exact: true }).tap();
   await expect(page.getByRole('button', { name: 'Fire', exact: true })).toBeEnabled();
   const buttons = page.locator('.cat-actions button:visible, .cat-header button:visible');
   for (const control of await buttons.all()) {
@@ -171,9 +237,9 @@ test('phone dock stays reachable, yields to the review sheet, and does not start
   await expect(page.locator('#comment-thread')).toContainText('Which licenses require written consent');
   await page.getByRole('button', { name: 'Close review' }).tap();
   await expect(page.locator('#review-panel')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Cat Mode', exact: true })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Laser Cat Mode', exact: true })).toBeFocused();
 
-  await page.getByRole('button', { name: 'Cat Mode', exact: true }).tap();
+  await page.getByRole('button', { name: 'Laser Cat Mode', exact: true }).tap();
   await expect(page.locator('#cat-position')).toHaveText('1 of 3');
   await expect(page.locator('#cat-fire')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('#cat-review')).toBeHidden();
@@ -258,7 +324,7 @@ test('an ambiguous authored phrase cannot produce a redline', async ({ page }) =
   );
   await page.goto('/');
   await expect(page.locator('#changes-count')).toHaveText('3');
-  await page.getByRole('button', { name: 'Cat Mode', exact: true }).click();
+  await page.getByRole('button', { name: 'Laser Cat Mode', exact: true }).click();
   await expect(page.locator('#cat-message')).toContainText(/occurs more than once|unavailable/);
   await expect(page.getByRole('button', { name: 'Fire', exact: true })).toBeHidden();
   await page.getByRole('button', { name: 'Aim', exact: true }).click();
@@ -266,10 +332,11 @@ test('an ambiguous authored phrase cannot produce a redline', async ({ page }) =
   await expect(page.locator('#changes-count')).toHaveText('3');
 });
 
-test('a Word decision invalidates an aimed shot until it is resolved again', async ({ page }) => {
+test('a concurrent Word decision invalidates an aimed shot until it is resolved again', async ({ page }) => {
   await start(page);
   await expect(page.locator('#cat-fire')).toHaveAttribute('aria-busy', 'false');
-  await page.getByRole('button', { name: 'Accept', exact: true }).click();
+  // Run the real decision handler while play owns the rail to simulate a concurrent revision.
+  await page.locator('#accept').evaluate((button: HTMLButtonElement) => button.click());
   await expect(page.locator('#changes-count')).toHaveText('2');
   await page.getByRole('button', { name: 'Fire', exact: true }).click();
   await expect(page.locator('#cat-message')).toContainText('changed before firing');

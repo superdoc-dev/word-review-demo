@@ -13,7 +13,7 @@ Writable documents start in Editing, where typing changes the document directly.
 
 ## Try Cat Mode
 
-Open the sample and select the cat in the toolbar. Use Up and Down to cycle through the three passages, then press Space to fire. On a phone, use the two arrows and Fire in the dock. The first shot proposes a replacement. Each follow-up marks a word or short phrase in the same sentence for deletion. Use Review to open the latest pending shot or download the DOCX with the pending edits. Escape or Close exits Cat Mode. Sound starts on and plays after a Word redline is confirmed. The Sound button remembers your choice in this browser.
+Open the sample and select Laser Cat Mode in the toolbar. Use Up and Down to cycle through the three passages, then press Space or click Fire. On a phone, use the two arrows and Fire in the dock. The first shot proposes a replacement. Each follow-up marks a word or short phrase in the same sentence for deletion. On desktop, **Review shot** opens the latest pending redline for the aimed passage, and **Back to Cat Mode** returns to that passage. On a phone, tap **Review**. Download the DOCX to keep the pending edits. Escape or Close exits Cat Mode. Sound starts on and plays after a Word redline is confirmed. The Sound button remembers your choice in this browser.
 
 The artwork and beam are browser overlays. The confirmed replacement is authored through the [SuperDoc Document API](https://docs.superdoc.dev/document-api/tracked-changes/) against the current revision. The local file workspace provides the regular editor and review controls.
 

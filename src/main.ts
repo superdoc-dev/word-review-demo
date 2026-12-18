@@ -90,13 +90,17 @@ function onReady(active: Editor) {
     isReadOnly: () => protectedDocument || documentMode === 'viewing',
     isBusy: () => working || Boolean(catMode?.firing),
     onDecision: () => recordDemo('review_action'),
+    onReturnToCat: () => catMode?.open() ?? false,
   });
   catMode = local ? null : bindCatMode(active, {
     available: () => ready && !working && !protectedDocument && documentMode !== 'viewing',
     isPhone: () => phoneLayout.matches,
     onBusyChange: syncControls,
     onReview: (ids, open) => bindings?.focusAuthoredChange(ids, open),
-    onStart: () => recordDemo('task_started'),
+    onStart: () => {
+      bindings?.leaveCatReview();
+      recordDemo('task_started');
+    },
     onShot: () => recordDemo('task_succeeded'),
   });
   releaseDocument?.();

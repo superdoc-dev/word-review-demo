@@ -39,7 +39,6 @@ export function bindCatMode(editor: SuperDoc, options: {
   const scene = element('cat-scene');
   const outline = element('cat-target');
   const sprite = element<HTMLImageElement>('cat-sprite');
-  const railArtwork = element<HTMLImageElement>('cat-rail-image');
   const beam = element('cat-beam');
   const fireButton = button('cat-fire');
   const reviewButton = button('cat-review');
@@ -95,7 +94,6 @@ export function bindCatMode(editor: SuperDoc, options: {
     toggle.setAttribute('aria-pressed', String(active));
     document.body.toggleAttribute('data-cat-active', active);
     visible(dock, active);
-    visible(element('cat-art'), active);
     element('cat-progress').textContent = `${total} ${total === 1 ? 'edit' : 'edits'}`;
     element('cat-position').textContent = `${index + 1} of ${proposals.length}`;
     element('cat-location').textContent = proposal.location;
@@ -134,7 +132,6 @@ export function bindCatMode(editor: SuperDoc, options: {
 
   function redraw() {
     if (flash) return;
-    if (active && !options.isPhone()) railArtwork.src ||= '/art/cat-press.jpg';
     visible(outline, !reviewTarget);
     const target = reviewTarget ?? aimed?.target;
     const rect = active && target ? geometry(target) : undefined;
@@ -143,7 +140,7 @@ export function bindCatMode(editor: SuperDoc, options: {
     const small = options.isPhone();
     const paper = element('document-canvas').getBoundingClientRect();
     const x = Math.max(paper.left, window.visualViewport?.offsetLeft ?? 0) + (small ? 5 : 11);
-    const size = small ? 36 : 87;
+    const size = small ? 36 : 46;
     const height = size * 0.75;
     const top = Math.max(window.visualViewport?.offsetTop ?? 0, rect.top - height / 2 + rect.height / 2);
     outline.style.setProperty('--target-x', `${rect.left}px`);
@@ -401,22 +398,23 @@ export function bindCatMode(editor: SuperDoc, options: {
     }
   }
 
-  toggle.addEventListener('click', () => {
-    if (active) {
-      close();
-      return;
-    }
-    if (!options.available()) return;
+  function open() {
+    if (active || !options.available()) return false;
     active = true;
     options.onStart();
     audio.prepare();
     sprite.src ||= catIcon;
-    if (!options.isPhone()) railArtwork.src ||= '/art/cat-press.jpg';
     element<HTMLImageElement>('cat-dock-image').src ||= catIcon;
     message('');
     render();
     dock.focus({ preventScroll: true });
     void aim(index);
+    return true;
+  }
+
+  toggle.addEventListener('click', () => {
+    if (active) close();
+    else open();
   }, listen);
   button('cat-previous').addEventListener('click', () => step(-1), listen);
   button('cat-next').addEventListener('click', () => step(1), listen);
@@ -463,6 +461,7 @@ export function bindCatMode(editor: SuperDoc, options: {
   return {
     get firing() { return firing; },
     refresh: render,
+    open,
     close,
     destroy() {
       close(false);

@@ -21,8 +21,9 @@
     </div>
     <section class="toolbar-frame" aria-label="Formatting" id="toolbar-frame">
       <div id="toolbar"></div>
-      <button class="cat-toggle" id="cat-toggle" type="button" aria-label="Cat Mode" aria-pressed="false" aria-controls="cat-dock" title="Cat Mode" hidden disabled>
+      <button class="cat-toggle" id="cat-toggle" type="button" aria-label="Laser Cat Mode" aria-pressed="false" aria-controls="cat-dock" title="Laser Cat Mode" hidden disabled>
         <img id="cat-button-image" width="29" height="29" alt="">
+        <span class="cat-toggle-label" aria-hidden="true">Laser Cat Mode</span>
       </button>
     </section>
   </div>
@@ -52,12 +53,10 @@
     <button class="button primary review-fab" id="open-review" type="button" aria-controls="review-panel" aria-expanded="false">Review</button>
     <div class="review-rail">
       <aside class="review-panel" id="review-panel" aria-labelledby="review-title">
-        <div class="cat-art" id="cat-art" hidden>
-          <img id="cat-rail-image" width="1448" height="1086" alt="">
-        </div>
         <div class="sheet-handle" aria-hidden="true"></div>
         <div class="panel-heading">
           <h2 id="review-title" tabindex="-1">Review</h2>
+          <button class="text-action cat-back" id="cat-back" type="button">Back to Cat Mode</button>
           <button class="icon-button close-review" type="button" id="close-review" aria-label="Close review">×</button>
         </div>
         <div class="panel-tabs" aria-label="Review sections">
@@ -100,7 +99,7 @@
         <p id="review-status" class="review-status" role="status"></p>
         <div class="review-footer"><button class="text-action" id="fit" type="button" disabled>Fit width</button><button class="text-action desktop-only" id="actual-size" type="button" disabled>100%</button></div>
       </aside>
-      <section class="cat-dock" id="cat-dock" tabindex="-1" aria-label="Cat Mode controls" hidden>
+      <section class="cat-dock" id="cat-dock" tabindex="-1" aria-label="Cat Mode controls" aria-describedby="cat-keys" hidden>
         <div class="cat-header">
           <img id="cat-dock-image" width="29" height="29" alt="">
           <div class="cat-heading"><span>Cat Mode</span><span id="cat-progress"></span></div>
@@ -108,18 +107,23 @@
           <button class="cat-step cat-exit" type="button" id="cat-exit" aria-label="Exit Cat Mode"><span aria-hidden="true">×</span></button>
         </div>
         <div class="cat-brief">
-          <div class="cat-target-label" aria-live="polite"><span id="cat-position"></span><span id="cat-location"></span></div>
-          <p class="cat-words" id="cat-words"><del id="cat-before"></del><span aria-hidden="true"> → </span><ins id="cat-after"></ins></p>
-          <p id="cat-remaining" class="cat-remaining"></p>
+          <div class="cat-passage">
+            <div class="cat-target-label" aria-live="polite"><span id="cat-position"></span><span id="cat-location"></span></div>
+            <p class="cat-words" id="cat-words"><del id="cat-before"></del><span aria-hidden="true"> → </span><ins id="cat-after"></ins></p>
+            <p id="cat-remaining" class="cat-remaining"></p>
+          </div>
           <p id="cat-message" role="status"></p>
         </div>
         <div class="cat-actions">
           <button class="cat-step" type="button" id="cat-previous" aria-label="Previous target"><span aria-hidden="true">↑</span></button>
           <button class="cat-step" type="button" id="cat-next" aria-label="Next target"><span aria-hidden="true">↓</span></button>
           <button class="button primary" type="button" id="cat-fire">Fire</button>
-          <button class="button outline" type="button" id="cat-review" hidden>Review</button>
+          <button class="button outline" type="button" id="cat-review" hidden><span class="cat-review-desktop">Review shot</span><span class="cat-review-mobile">Review</span></button>
         </div>
-        <p class="cat-keys" aria-hidden="true">↑ ↓ Aim · Space Fire · Esc Close</p>
+        <div class="cat-keys" id="cat-keys">
+          <p><kbd aria-label="Up arrow">↑</kbd> <kbd aria-label="Down arrow">↓</kbd> Aim <span aria-hidden="true">·</span> <kbd>Space</kbd> Fire</p>
+          <p>Each shot adds a tracked change.</p>
+        </div>
       </section>
     </div>
   </div>

@@ -8,7 +8,7 @@ Review a proposed change in an acquisition agreement and download a Word file yo
 
 ### Try Cat Mode
 
-Open the sample and select the cat in the toolbar. Cycle through the three passages with the arrow keys and press Space to fire. On a phone, use the arrows and Fire in the bottom dock. The first shot proposes a replacement. Fire again to mark the next word or short phrase for deletion until the passage is cleared. Each confirmed shot produces a Word redline and plays a short sound. Use Sound to mute it for this browser. Use Review to open the latest pending shot, or download the DOCX and open it in Word. Escape or Close returns to the agreement.
+Open the sample and select Laser Cat Mode in the toolbar. Use the arrows to aim at one of three passages, then press Space or click Fire. On a phone, use the arrows and Fire in the bottom dock. The first shot proposes a replacement. Fire again to mark the next word or short phrase for deletion until the passage is cleared. Each confirmed shot produces a Word redline and plays a short sound. Use Sound to mute it for this browser. On desktop, **Review shot** opens the newest pending shot for the aimed passage, and **Back to Cat Mode** resumes play there. On a phone, tap **Review**. Download the DOCX to keep the pending edits. Escape or Close returns to the agreement.
 
 Writable files start in Editing. Suggesting tracks typed edits under the current reviewer name. Viewing preserves visible markup and makes the document read-only. [SuperDoc document modes](https://docs.superdoc.dev/editor/document-modes/)
 

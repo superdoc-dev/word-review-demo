@@ -20,7 +20,7 @@ test('iOS can cancel and retry DOCX export without losing the open review', asyn
   });
   await page.goto('/');
   await expect(page.locator('#changes-count')).toHaveText('3');
-  await page.getByRole('button', { name: 'Cat Mode' }).tap();
+  await page.getByRole('button', { name: 'Laser Cat Mode' }).tap();
   await page.getByRole('button', { name: 'Fire', exact: true }).tap();
   await expect(page.locator('#changes-count')).toHaveText('4');
   const workspace = page.url();

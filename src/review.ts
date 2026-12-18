@@ -18,6 +18,7 @@ export function bindReview(editor: SuperDoc, opts: {
   isReadOnly: () => boolean;
   isBusy: () => boolean;
   onDecision: () => void;
+  onReturnToCat: () => boolean;
 }) {
   const ui = editor.ui;
   const panel = element('review-panel');
@@ -112,6 +113,7 @@ export function bindReview(editor: SuperDoc, opts: {
     button('previous').disabled = pending || index <= 0;
     button('next').disabled = pending || index >= items.length - 1;
     button('accept').disabled = button('reject').disabled = !active || pending || opts.isReadOnly();
+    button('cat-back').disabled = pending || opts.isReadOnly();
     if (!active) {
       element('changes-empty').textContent = ready ? 'No open changes.' : 'Opening tracked changes…';
       return;
@@ -381,6 +383,11 @@ export function bindReview(editor: SuperDoc, opts: {
     showPanel(button('open-review'));
   }, listen);
   button('close-review').addEventListener('click', closePanel, listen);
+  button('cat-back').addEventListener('click', () => {
+    if (button('submit-reply').disabled) return;
+    if (composer && reply.value.trim() && !confirm('Discard this comment draft?')) return;
+    if (opts.onReturnToCat()) hideComposer();
+  }, listen);
   panel.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && screen.matches) closePanel();
   }, listen);
@@ -447,11 +454,13 @@ export function bindReview(editor: SuperDoc, opts: {
     if (!row) return;
     requestedChange = undefined;
     if (open) {
+      announce('');
       returnPassage = undefined;
       returnFocus = button('cat-toggle');
       showPanel(returnFocus, true);
     }
     void showChange(row, open);
+    if (open && !screen.matches) element('review-title').focus({ preventScroll: true });
   }
 
   const stopChanges = ui.trackChanges.observe((snapshot) => {
@@ -493,6 +502,9 @@ export function bindReview(editor: SuperDoc, opts: {
       showRequestedChange();
     },
     refresh() { renderChanges(); renderComments(); },
+    leaveCatReview() {
+      if (!screen.matches) panel.removeAttribute('data-cat-ink');
+    },
     destroy() {
       abort.abort();
       stopChanges();
