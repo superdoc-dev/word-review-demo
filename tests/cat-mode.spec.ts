@@ -3,8 +3,6 @@ import { readFile } from 'node:fs/promises';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 
 const baseURL = process.env.REDLINE_BASE_URL || 'http://127.0.0.1:4173/';
-const httpCredentials = process.env.REDLINE_REVIEW_PASSWORD
-  ? { username: 'review', password: process.env.REDLINE_REVIEW_PASSWORD } : undefined;
 
 async function start(page: Page) {
   await page.goto('/');
@@ -176,7 +174,7 @@ test('the desktop rail leads with play and returns to the same target after revi
 
 test('phone dock stays reachable, yields to the review sheet, and does not start typing', async ({ browser }) => {
   const context = await browser.newContext({
-    baseURL, httpCredentials,
+    baseURL,
     viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce',
   });
   const page = await context.newPage();
