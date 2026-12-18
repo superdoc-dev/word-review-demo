@@ -27,6 +27,7 @@ test('iOS can cancel and retry DOCX export without losing the open review', asyn
   await page.getByRole('button', { name: 'Download DOCX' }).tap();
   await expect(page.getByRole('button', { name: 'Save or share DOCX' })).toBeEnabled();
   await expect(page.locator('#doc-status')).toHaveText('Unsaved changes');
+  await expect(page.locator('#doc-status')).toHaveCSS('clip-path', 'inset(50%)');
   await expect(page).toHaveURL(workspace);
   await page.getByRole('button', { name: 'Save or share DOCX' }).tap();
   await expect(page.locator('#notice')).toContainText('DOCX handed off');
@@ -109,6 +110,12 @@ test('footer links keep the workspace in its original tab', async ({ page, conte
     await expect(resources.getByRole('link', { name: 'Source code' })).toBeVisible();
     await expect(footer.locator('a:not([target="_blank"])')).toHaveCount(0);
   }
+
+  await page.goto('/');
+  await expect(page.locator('#version')).toHaveText(/^SuperDoc \d+\.\d+\.\d+$/);
+  await expect(page.locator('#engine-version')).toHaveText(/^DOCX engine \d+\.\d+\.\d+$/);
+  await expect(page.locator('#engine-version')).toHaveCSS('clip-path', 'inset(50%)');
+  await page.goto('/review/');
 
   await context.route('https://www.superdoc.dev/', (route) => route.fulfill({ body: 'SuperDoc home' }));
   const opening = context.waitForEvent('page');

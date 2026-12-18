@@ -41,7 +41,8 @@ let localName = '';
 type ExportVersion = ReturnType<Editor['ui']['document']['getVersion']>;
 let preparedExport: { editor: Editor; file: File; version: ExportVersion; useShare: boolean } | null = null;
 
-element('version').textContent = `SuperDoc ${__EDITOR_VERSION__} · Engine ${__ENGINE_VERSION__}`;
+element('version').textContent = `SuperDoc ${__EDITOR_VERSION__}`;
+element('engine-version').textContent = `DOCX engine ${__ENGINE_VERSION__}`;
 
 function showMessage(message = '') {
   notice.textContent = message;
@@ -66,6 +67,7 @@ function setDirty(value: boolean) {
   dirty = value;
   if (dirty) window.addEventListener('beforeunload', handleLeave);
   else window.removeEventListener('beforeunload', handleLeave);
+  docStatus.classList.toggle('sr-only', dirty);
   docStatus.textContent = dirty ? 'Unsaved changes' : protectedDocument ? 'Protected · View only' : local ? 'Local file' : 'Sample document';
 }
 

@@ -34,7 +34,7 @@ npm test
 REDLINE_WEBKIT=1 npx playwright test
 ```
 
-The app uses SuperDoc 2.41.1 with its bundled DOCX Engine 0.40.0. The footer reads both versions from the installed packages. To regenerate the fictional Word fixtures, run `python3 scripts/build-fixtures.py` and review the fixture and round-trip results together.
+The app uses SuperDoc 2.41.1 with its bundled DOCX Engine 0.40.0. The footer shows the installed SuperDoc version and provides the engine version to assistive technology. To regenerate the fictional Word fixtures, run `python3 scripts/build-fixtures.py` and review the fixture and round-trip results together.
 
 ## Run the public layout
 
