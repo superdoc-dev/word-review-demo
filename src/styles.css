@@ -172,10 +172,9 @@ body:not(.has-document) .stage{grid-template-columns:1fr}
   display:inline-grid;place-items:center;flex:none;min-width:44px;min-height:44px;
   border:1px solid transparent;background:none;color:var(--ink);font:700 17px/1 var(--sans)
 }
-.cat-toggle{display:inline-flex;gap:7px;border-left-color:var(--rule);padding:0 9px}
+.cat-toggle{border-left-color:var(--rule);padding:0}
 .cat-toggle:hover:not(:disabled),.cat-toggle[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:var(--white)}
 .cat-toggle img{display:block;width:31px;height:28px;object-fit:cover;outline:1px solid var(--ink)}
-.cat-toggle-label{white-space:nowrap;font:750 12px/1 var(--sans)}
 .cat-dock{
   display:grid;grid-template-columns:44px 44px minmax(0,1fr);
   grid-template-areas:"header header header" "target target target" "up down fire" "keys keys keys" "status status review";
@@ -267,8 +266,7 @@ body[data-cat-active] .review-fab{display:none}
     inset:auto max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
     width:auto;max-width:432px;margin-inline:auto;border:1px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
   }
-  .cat-toggle{padding:0 6px}
-  .cat-toggle-label,.cat-review-desktop,.review-panel[data-cat-ink] .cat-back{display:none}
+  .cat-review-desktop,.review-panel[data-cat-ink] .cat-back{display:none}
   .cat-review-mobile{display:inline}
   .cat-header{grid-area:auto;gap:7px;margin:0;padding-left:10px}
   .cat-header>img{width:29px;height:29px;margin-right:2px}
