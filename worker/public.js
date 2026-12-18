@@ -32,6 +32,10 @@ export default {
       return new Response(null, { status: 308, headers });
     }
     const asset = await env.ASSETS.fetch(request);
+    if (asset.headers.get('Content-Type')?.startsWith('text/html')) {
+      // Keep zone-wide script injection out of the editor and its consent boundary.
+      headers.set('Cache-Control', 'public, no-cache, no-transform');
+    }
     if (asset.ok && /^\/assets\/[^/]+-[\w-]{8,}\.[\w]+$/.test(pathname)) {
       headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     }

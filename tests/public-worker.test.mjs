@@ -12,7 +12,8 @@ const environment = {
       const name = path.endsWith('/') || !path ? path + 'index.html' : path;
       try {
         const file = await readFile(new URL(name, folder));
-        return new Response(request.method === 'HEAD' ? null : file);
+        const headers = name.endsWith('.html') ? { 'Content-Type': 'text/html' } : {};
+        return new Response(request.method === 'HEAD' ? null : file, { headers });
       } catch {
         return new Response('Not found', { status: 404 });
       }
@@ -51,6 +52,8 @@ test('revalidates HTML and only gives immutable caching to hashed assets', async
   assert.equal(asset.status, 200);
   assert.match(asset.headers.get('Cache-Control'), /immutable/);
   assert.equal((await fetchPath('/startup.js')).headers.get('Cache-Control'), 'no-cache');
-  assert.equal((await fetchPath('/sample/')).headers.get('Cache-Control'), 'no-cache');
+  for (const path of ['/', '/sample/', '/open/']) {
+    assert.equal((await fetchPath(path)).headers.get('Cache-Control'), 'public, no-cache, no-transform');
+  }
   assert.equal((await fetchPath('/assets/missing-abcdefgh.js')).headers.get('Cache-Control'), 'no-cache');
 });
