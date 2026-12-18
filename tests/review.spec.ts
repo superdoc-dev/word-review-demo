@@ -125,6 +125,7 @@ test('phone opens a lower-document thread, replies, dismisses and reopens', asyn
     viewport: { width: 390, height: 844 },
     isMobile: true,
     hasTouch: true,
+  });
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Download DOCX' })).toBeEnabled();
   await page.getByRole('button', { name: 'Review', exact: true }).tap();
