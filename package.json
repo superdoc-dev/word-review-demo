@@ -1,0 +1,27 @@
+{
+  "name": "word-review-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/stage-engine.mjs",
+    "build:public": "npm run build && node scripts/stage-public.mjs",
+    "test": "npm run build:public && node --test tests/public-worker.test.mjs && playwright test",
+    "preview:public": "wrangler dev --local --config wrangler.public.jsonc"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "superdoc": "2.41.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "wrangler": "4.176.0"
+  }
+}

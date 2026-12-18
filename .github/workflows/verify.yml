@@ -1,0 +1,19 @@
+name: Verify editor
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm test
+      - run: REDLINE_WEBKIT=1 npx playwright test
+      - name: Report stable release drift
+        run: node scripts/check-stable.mjs

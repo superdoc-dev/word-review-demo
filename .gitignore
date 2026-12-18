@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-public/
+.playwright/
+playwright-report/
+test-results/
+.wrangler/
+.dev.vars
+.dev.vars.*

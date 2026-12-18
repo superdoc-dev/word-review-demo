@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import test from 'node:test';
+import worker from '../worker/public.js';
+
+const folder = new URL('../dist-public/', import.meta.url);
+const domain = 'https://viclaw.superdoc.dev';
+const environment = {
+  ASSETS: {
+    async fetch(request) {
+      const path = new URL(request.url).pathname.slice(1);
+      const name = path.endsWith('/') || !path ? path + 'index.html' : path;
+      try {
+        const file = await readFile(new URL(name, folder));
+        return new Response(request.method === 'HEAD' ? null : file);
+      } catch {
+        return new Response('Not found', { status: 404 });
+      }
+    },
+  },
+};
+const fetchPath = (path, init) => worker.fetch(new Request(domain + path, init), environment);
+
+test('builds anonymous, navigable public routes without invitation assets', async () => {
+  const publicHome = await fetchPath('/');
+  const html = await publicHome.text();
+  assert.equal(publicHome.status, 200);
+  assert.match(html, /href="\/sample\/"/);
+  assert.match(html, /property="og:image" content="https:\/\/viclaw\.superdoc\.dev\/art\/share\.png"/);
+  assert.match(html, /github\.com\/superdoc-dev\/word-review-demo/);
+  assert.doesNotMatch(html, /noindex|Private preview/);
+  const sample = await fetchPath('/sample/');
+  assert.match(await sample.text(), /body data-workspace="sample"/);
+  assert.match(sample.headers.get('Content-Security-Policy'), /frame-src https:\/\/www\.superdoc\.dev/);
+  const local = await fetchPath('/open/');
+  assert.match(await local.text(), /body data-workspace="local"/);
+  assert.equal(local.headers.get('X-Robots-Tag'), 'noindex');
+  assert.doesNotMatch(local.headers.get('Content-Security-Policy'), /frame-src/);
+  for (const path of ['/invite/', '/invite/accept.js', '/invite/session', '/anything-else']) {
+    assert.equal((await fetchPath(path)).status, 404);
+  }
+  assert.equal((await fetchPath('/sample/', { method: 'POST', body: 'file' })).status, 405);
+  assert.equal((await fetchPath('/review/')).headers.get('Location'), '/');
+});
+
+test('revalidates HTML and only gives immutable caching to hashed assets', async () => {
+  const files = await readdir(new URL('assets/', folder));
+  const filename = files.find(name => /^main-[\w-]{8,}\.js$/.test(name));
+  assert.ok(filename);
+  const asset = await fetchPath('/assets/' + filename, { method: 'HEAD' });
+  assert.equal(asset.status, 200);
+  assert.match(asset.headers.get('Cache-Control'), /immutable/);
+  assert.equal((await fetchPath('/startup.js')).headers.get('Cache-Control'), 'no-cache');
+  assert.equal((await fetchPath('/sample/')).headers.get('Cache-Control'), 'no-cache');
+  assert.equal((await fetchPath('/assets/missing-abcdefgh.js')).headers.get('Cache-Control'), 'no-cache');
+});

@@ -1,0 +1,162 @@
+<a class="skip" href="#document-canvas">Skip to document</a>
+<header class="masthead">
+  <a class="identity" href="/review/" aria-label="Redline Desk home">
+    <span class="identity-mark" aria-hidden="true"></span>
+    <span>Redline Desk</span>
+  </a>
+  <h1 id="document-title">Northstar acquisition.docx</h1>
+  <nav class="masthead-actions" aria-label="Workspace">
+    <a class="text-action" id="workspace-link" href="/open/">Open DOCX <span aria-hidden="true">↗︎</span></a>
+    <button class="button primary download" id="download" type="button" disabled><span id="download-label">Download DOCX</span> <span aria-hidden="true">↓</span></button>
+  </nav>
+</header>
+<main id="workspace" aria-labelledby="document-title">
+  <div class="editor-bar">
+    <span id="file-name" class="mobile-filename" aria-hidden="true">Northstar acquisition.docx</span>
+    <div class="editor-actions">
+      <label class="mode"><span class="sr-only">Document mode</span><select id="document-mode" disabled><option value="editing">Editing</option><option value="suggesting">Suggesting</option><option value="viewing">Viewing</option></select></label>
+      <button id="find" class="text-action find-control" type="button" disabled>Find</button>
+      <button class="text-action file-action" id="reset" type="button" aria-label="Reset sample" title="Reset sample" disabled>↺</button>
+      <button class="text-action file-action" id="open-again" type="button" aria-label="Open another DOCX" title="Open another DOCX" hidden>↗</button>
+    </div>
+    <section class="toolbar-frame" aria-label="Formatting" id="toolbar-frame">
+      <div id="toolbar"></div>
+      <button class="cat-toggle" id="cat-toggle" type="button" aria-label="Cat Mode" aria-pressed="false" aria-controls="cat-dock" title="Cat Mode" hidden disabled>
+        <img id="cat-button-image" width="29" height="29" alt="">
+      </button>
+    </section>
+  </div>
+  <input type="file" id="file-input" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <form class="find-bar" id="find-bar" role="search" hidden>
+    <label for="find-query">Find in document</label><input type="search" id="find-query">
+    <button class="button outline" type="submit">Find</button>
+    <button class="button outline" id="find-next" type="button">Next match</button>
+    <button id="find-close" class="text-action" type="button">Close</button>
+    <span id="find-status" role="status"></span>
+  </form>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <div class="stage" id="stage">
+    <section class="paper-well" id="document-canvas" tabindex="-1" aria-label="DOCX editor">
+      <div id="editor"></div>
+      <div class="startup" id="startup">
+        <p id="startup-status" role="status">Opening the sample document…</p>
+        <a class="button primary" id="startup-retry" href="" hidden>Reload and retry</a>
+      </div>
+      <div class="open-box" id="open-box" hidden>
+        <p class="file-kicker"><span class="cobalt-dash" aria-hidden="true"></span>LOCAL FILE</p>
+        <h2>Open a Word document.</h2>
+        <p>Your file stays in this browser. Download a copy to keep your work.</p>
+        <button class="button primary" id="choose-file" type="button">Choose a DOCX <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <button class="button primary review-fab" id="open-review" type="button" aria-controls="review-panel" aria-expanded="false">Review</button>
+    <div class="review-rail">
+      <aside class="review-panel" id="review-panel" aria-labelledby="review-title">
+        <div class="cat-art" id="cat-art" hidden>
+          <img id="cat-rail-image" width="1448" height="1086" alt="">
+        </div>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="panel-heading">
+          <h2 id="review-title" tabindex="-1">Review</h2>
+          <button class="icon-button close-review" type="button" id="close-review" aria-label="Close review">×</button>
+        </div>
+        <div class="panel-tabs" aria-label="Review sections">
+          <button type="button" id="changes-tab" aria-pressed="true">Changes <span id="changes-count">·</span></button>
+          <button type="button" id="comments-tab" aria-pressed="false">Comments <span id="comments-count">·</span></button>
+        </div>
+        <div id="panel-scroll" class="panel-scroll">
+          <section id="changes-view" aria-label="Tracked changes">
+            <div id="change-card" class="change-card" hidden>
+              <div class="change-meta"><span id="change-kind"></span><span id="change-position"></span></div>
+              <div class="change-figure" id="change-figure" aria-hidden="true" hidden>
+                <div class="figure-values"><span id="figure-before"></span><span>→</span><span id="figure-after"></span></div>
+                <span class="figure-unit" id="figure-unit"></span>
+              </div>
+              <div class="change-words"><del id="before"></del><span class="change-arrow" aria-hidden="true">→</span><ins id="after"></ins></div>
+              <h3 id="change-author"></h3>
+              <div class="decision-row"><button id="accept" class="button primary" type="button">Accept</button><button id="reject" class="button outline" type="button">Reject</button></div>
+            </div>
+            <p class="panel-empty" id="changes-empty">Opening tracked changes…</p>
+            <nav class="review-navigation" id="review-navigation" aria-label="Change navigation" hidden>
+              <button class="text-action" id="previous" type="button">← Previous</button>
+              <button class="text-action" id="next" type="button">Next →</button>
+            </nav>
+          </section>
+          <section id="comments-view" aria-label="Comment threads" hidden>
+            <div id="comment-thread"></div>
+            <details id="comment-switcher" class="comment-switcher" hidden>
+              <summary id="comment-switcher-label">Other threads</summary>
+              <ul id="comment-list" class="comment-list"></ul>
+            </details>
+            <button class="button outline" id="new-comment" type="button" hidden disabled>Comment on selection</button>
+          </section>
+        </div>
+        <form id="reply-form" class="reply-form" hidden>
+          <p id="reply-context" class="reply-context" hidden></p>
+          <label for="reply-text" id="reply-label">Reply</label>
+          <textarea id="reply-text" rows="2"></textarea>
+          <div class="reply-actions"><button id="cancel-reply" class="text-action" type="button">Cancel</button><button id="submit-reply" class="button primary" type="submit">Reply</button></div>
+        </form>
+        <p id="review-status" class="review-status" role="status"></p>
+        <div class="review-footer"><button class="text-action" id="fit" type="button" disabled>Fit width</button><button class="text-action desktop-only" id="actual-size" type="button" disabled>100%</button></div>
+      </aside>
+      <section class="cat-dock" id="cat-dock" tabindex="-1" aria-label="Cat Mode controls" hidden>
+        <div class="cat-header">
+          <img id="cat-dock-image" width="29" height="29" alt="">
+          <div class="cat-heading"><span>Cat Mode</span><span id="cat-progress"></span></div>
+          <button class="cat-sound" id="cat-sound" type="button" aria-label="Laser sound" aria-pressed="true">Sound <span id="cat-sound-state">on</span></button>
+          <button class="cat-step cat-exit" type="button" id="cat-exit" aria-label="Exit Cat Mode"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="cat-brief">
+          <div class="cat-target-label" aria-live="polite"><span id="cat-position"></span><span id="cat-location"></span></div>
+          <p class="cat-words" id="cat-words"><del id="cat-before"></del><span aria-hidden="true"> → </span><ins id="cat-after"></ins></p>
+          <p id="cat-remaining" class="cat-remaining"></p>
+          <p id="cat-message" role="status"></p>
+        </div>
+        <div class="cat-actions">
+          <button class="cat-step" type="button" id="cat-previous" aria-label="Previous target"><span aria-hidden="true">↑</span></button>
+          <button class="cat-step" type="button" id="cat-next" aria-label="Next target"><span aria-hidden="true">↓</span></button>
+          <button class="button primary" type="button" id="cat-fire">Fire</button>
+          <button class="button outline" type="button" id="cat-review" hidden>Review</button>
+        </div>
+        <p class="cat-keys" aria-hidden="true">↑ ↓ Aim · Space Fire · Esc Close</p>
+      </section>
+    </div>
+  </div>
+  <div class="cat-scene" id="cat-scene" aria-hidden="true" hidden>
+    <div class="cat-target" id="cat-target"></div>
+    <div class="cat-beam" id="cat-beam" hidden></div>
+    <img class="cat-sprite" id="cat-sprite" width="384" height="384" alt="">
+  </div>
+</main>
+<footer class="footer">
+  <a class="powered-by" href="https://www.superdoc.dev/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🦋</span> Powered by SuperDoc</a>
+  <span id="version">SuperDoc</span>
+  <p id="doc-status" class="doc-status" role="status">Opening sample…</p>
+  <button type="button" class="text-action" id="reviewer" disabled>Reviewer <span id="reviewer-name">Local Reviewer</span></button>
+  <button type="button" class="text-action" id="analytics-settings" hidden>Analytics preferences</button>
+  <nav aria-label="Project resources">
+    <a id="sample-link" href="/fixtures/northstar-acquisition.docx" target="_blank" rel="noopener noreferrer" download>Sample DOCX</a>
+    <a href="https://docs.superdoc.dev/" target="_blank" rel="noopener noreferrer">Documentation</a>
+    <a id="source-link" href="https://github.com/superdoc-dev/word-review-demo" target="_blank" rel="noopener noreferrer">Source code</a>
+  </nav>
+</footer>
+<dialog id="analytics-preferences" aria-labelledby="analytics-title">
+  <form method="dialog">
+    <h2 id="analytics-title">Analytics preferences</h2>
+    <p id="analytics-status" role="status"></p>
+    <p>Optional analytics count actions in the sample, such as firing the laser or exporting a Word file.</p>
+    <div class="decision-row">
+      <button class="button outline" type="submit" value="decline">Keep analytics off</button>
+      <button class="button primary" type="submit" value="allow">Allow analytics</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="reviewer-dialog">
+  <form method="dialog" id="reviewer-form">
+    <h2>Reviewer name</h2>
+    <p>New changes and comments use this name in the exported Word file.</p>
+    <label for="reviewer-input">Display name</label><input id="reviewer-input" maxlength="80" required>
+    <div class="decision-row"><button class="button outline" value="cancel" formnovalidate>Cancel</button><button class="button primary" value="save">Apply</button></div>
+  </form>
+</dialog>
